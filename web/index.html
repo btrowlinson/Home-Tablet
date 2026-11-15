@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#111110">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Home Tablet</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="pages">
+
+  <!-- Screen 1: energy -->
+  <section class="page" id="energy" aria-label="Home energy">
+    <header class="bar">
+      <div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="muted" id="date"></div>
+      </div>
+      <div class="bar-right">
+        <span class="badge" id="demoBadge" hidden>Demo data</span>
+        <div class="price">
+          <div class="price-item"><span class="muted">Buy</span><b id="buy">–</b><span class="muted">c/kWh</span></div>
+          <div class="price-item"><span class="muted">Sell</span><b id="sell">–</b><span class="muted">c/kWh</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="energy-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Today</h2>
+          <div class="legend">
+            <span><i style="background:var(--solar)"></i>Solar</span>
+            <span><i style="background:var(--home)"></i>Home use</span>
+            <span class="muted">kW</span>
+          </div>
+        </div>
+        <div class="chart" id="dayChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Last 7 days</h2>
+          <div class="legend">
+            <span><i style="background:var(--solar)"></i>Solar</span>
+            <span><i style="background:var(--home)"></i>Home use</span>
+            <span class="muted">kWh/day</span>
+          </div>
+        </div>
+        <div class="chart" id="weekChart"></div>
+      </div>
+      <div class="card totals">
+        <div class="card-head"><h2>Today vs 7-day average</h2></div>
+        <table id="totals"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 2: planner -->
+  <section class="page" id="planner" aria-label="Planner">
+    <header class="bar">
+      <div>
+        <div class="clock" id="weekTitle"></div>
+        <div class="muted" id="weekSub"></div>
+      </div>
+      <div class="bar-right">
+        <button class="btn ghost" id="prevWeek" aria-label="Previous week">‹</button>
+        <button class="btn ghost" id="thisWeek">Today</button>
+        <button class="btn ghost" id="nextWeek" aria-label="Next week">›</button>
+        <button class="btn primary" id="addBtn">+ Add</button>
+      </div>
+    </header>
+    <div class="planner-grid">
+      <div class="week" id="week"></div>
+      <aside class="side">
+        <div class="card month">
+          <div class="card-head">
+            <button class="btn ghost small" id="prevMonth" aria-label="Previous month">‹</button>
+            <h2 id="monthTitle"></h2>
+            <button class="btn ghost small" id="nextMonth" aria-label="Next month">›</button>
+          </div>
+          <div class="month-grid" id="month"></div>
+        </div>
+        <div class="card upcoming">
+          <div class="card-head"><h2>Coming up</h2></div>
+          <ul id="upcoming"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<nav class="dots" aria-hidden="true"><i class="on"></i><i></i></nav>
+<div id="tip" hidden></div>
+
+<dialog id="addDialog">
+  <form method="dialog" id="addForm">
+    <h2>New appointment</h2>
+    <label>What<input id="fTitle" required autocomplete="off" placeholder="e.g. Dentist"></label>
+    <label>Date<input id="fDate" type="date" required></label>
+    <label class="check"><input id="fAllDay" type="checkbox"> All day</label>
+    <div class="row" id="timeRow">
+      <label>Starts<input id="fStart" type="time" value="09:00"></label>
+      <label>Ends<input id="fEnd" type="time" value="10:00"></label>
+    </div>
+    <p class="error" id="fError" hidden></p>
+    <div class="row end">
+      <button class="btn ghost" type="button" id="fCancel">Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="energy.js"></script>
+<script src="planner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

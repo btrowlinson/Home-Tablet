@@ -1,0 +1,9 @@
+{
+  "name": "Home Tablet",
+  "short_name": "Home",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#111110",
+  "theme_color": "#111110"
+}
