@@ -100,9 +100,10 @@
 
   // ---- to-do list: top 10 open items; tap to tick off, tap again within 4s to undo ----
   const pending = {};
+  const dueLabel = d => { const [y, m, dd] = d.split('-').map(Number); return d === ymd(new Date()) ? 'Today' : `${dd} ${MONTHS[m - 1].slice(0, 3)}`; };
   function renderTodos(list) {
     $('todos').innerHTML = list.length ? list.slice(0, 10).map(t =>
-      `<li data-id="${esc(t.id)}"${pending[t.id] ? ' class="done"' : ''}><i></i><span>${esc(t.title)}</span></li>`).join('')
+      `<li data-id="${esc(t.id)}"${pending[t.id] ? ' class="done"' : ''}><i></i><span>${esc(t.title)}</span>${t.due ? `<em class="${t.due <= ymd(new Date()) ? 'due' : ''}">${dueLabel(t.due)}</em>` : ''}</li>`).join('')
       : '<li class="muted">Nothing to do</li>';
     $('todoMore').textContent = list.length > 10 ? `+${list.length - 10} more` : '';
   }

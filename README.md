@@ -17,13 +17,14 @@ A two-screen house dashboard for an old Lenovo Yoga Smart Tab (YT-X705L, Android
 
 ## Run it
 
-Open `web/index.html` in a browser, or serve the folder:
+- **Deploy and keys:** follow `docs/SETUP.md`. Cloudflare builds from this repo on every push.
+- **Demo without keys:** open `web/index.html` directly, or add `?demo` to the address. Demo appointments and to-dos stay in that browser only.
+- **Local Worker:** `npm install`, put `ACCESS_KEY=...` (plus any other secrets) in `.dev.vars`, run `npx wrangler dev`.
 
-```
-npx serve web
-```
+## Layout
 
-With `API_BASE` empty in `web/config.js` the app runs on built-in demo data (the "Demo data" badge shows). Demo appointments are kept in the browser only.
+- `web/`: the dashboard (static files served by the Worker).
+- `worker/`: Cloudflare Worker. `index.js` handles access and routes; `hub.js` is a Durable Object that caches FoxESS/Amber data and holds the Google sign-in; `fox.js`, `amber.js` and `google.js` are the API clients.
 
 ## Backend contract
 
@@ -32,6 +33,6 @@ Documented at the top of `web/data.js`: `GET /api/energy`, `GET /api/events`, `P
 ## Phases
 
 1. **Front end on demo data** — done.
-2. **Backend** — Cloudflare Worker: FoxESS Open API (real-time + daily report, cached, polled lightly), Amber prices and usage, Google Calendar read/write.
+2. **Backend** — built; waiting on deploy and keys (`docs/SETUP.md`), then a live check of the FoxESS calls.
 3. **Tablet** — factory reset, ADB debloat script, kiosk browser, day/night screen schedule.
 4. **Polish** — tune layout on the real screen, offline/stale-data indicators.

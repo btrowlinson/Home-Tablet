@@ -113,6 +113,8 @@ h2 { font-size: 1rem; font-weight: 600; color: var(--text-2); }
 .todos li:first-child { border-top: 0; }
 .todos li i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); }
 .todos li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.todos li em { margin-left: auto; flex: none; font-style: normal; font-size: .8rem; color: var(--muted); }
+.todos li em.due { color: #f0a0a0; }
 .todos li.done i { background: var(--battery); border-color: var(--battery); }
 .todos li.done span { text-decoration: line-through; color: var(--muted); }
 

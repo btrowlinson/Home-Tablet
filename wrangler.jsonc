@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "home-tablet",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "web",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  // One global object holds the API caches and the Google sign-in.
+  "durable_objects": {
+    "bindings": [{ "name": "HUB", "class_name": "Hub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // Non-secret settings. Credentials are added as secrets in the Cloudflare dashboard (see docs/SETUP.md).
+  "vars": {
+    "HOME_CALENDAR_NAME": "Home",
+    "TASKLIST_NAME": "Brain"
+  },
+  "observability": { "enabled": true }
+}

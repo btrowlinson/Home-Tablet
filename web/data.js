@@ -1,8 +1,9 @@
-// Data layer. Talks to the backend when CONFIG.API_BASE is set, otherwise serves demo data.
+// Data layer. Talks to the Worker API, or serves demo data when CONFIG.DEMO is true.
 //
 // Backend contract:
 //   GET  /api/energy  -> { updated, live:{solar,home,battery,soc,grid,ev}, price:{buy,sell},
 //                          today:{points:[{t,solar,home}], totals:{...}}, week:[{date, ...totals}] }
+//        live.ev and any total may be null when unknown. errors: {part: message}.
 //        Powers in kW. battery: + charging / - discharging. grid: + importing / - exporting.
 //        t = minutes since local midnight. totals: solar, load, import, export, charge,
 //        discharge, peakImport (kWh, grid import 6–9pm), cost ($, import cost minus export credit).
@@ -13,11 +14,14 @@
 //   POST /api/todos/{id}/complete -> {}
 (function () {
   const base = (window.CONFIG.API_BASE || '').replace(/\/$/, '');
-  const demo = !base;
+  const demo = !!window.CONFIG.DEMO;
 
   async function api(path, opts) {
-    const r = await fetch(base + path, opts);
-    if (!r.ok) throw new Error('Server error ' + r.status);
+    const r = await fetch(base + path, Object.assign({ credentials: 'same-origin' }, opts));
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({}));
+      throw new Error(body.error || 'Server error ' + r.status);
+    }
     return r.json();
   }
 
@@ -113,7 +117,7 @@
     try { list = JSON.parse(localStorage.getItem(TKEY)); } catch (e) { /* storage unavailable */ }
     return list || ['Book car service', 'Call SunCurrent about export limit', 'Pair EV charger to WiFi', 'Renew home insurance',
       'Fix side gate latch', 'Order heat pump filter', 'Get ZeroHero quote', 'Clean gutters', 'Passport photos',
-      'Return library books', 'Sort garage shelves', 'Plan Christmas lunch'].map((title, i) => ({ id: 't' + i, title }));
+      'Return library books', 'Sort garage shelves', 'Plan Christmas lunch'].map((title, i) => ({ id: 't' + i, title, due: i === 3 ? ymd(new Date(Date.now() + 864e5 * 15)) : null }));
   }
 
   window.Data = {

@@ -52,7 +52,8 @@
     const move = e => {
       const r = host.getBoundingClientRect();
       const t = (e.clientX - r.left - pad.l) / (W - pad.l - pad.r) * 1440;
-      const p = points[Math.max(0, Math.min(points.length - 1, Math.round((t - points[0].t) / 5)))];
+      let p = points[0];
+      for (const q of points) if (Math.abs(q.t - t) < Math.abs(p.t - t)) p = q;
       cross.setAttribute('x1', x(p.t)); cross.setAttribute('x2', x(p.t)); cross.setAttribute('visibility', 'visible');
       const hh = Math.floor(p.t / 60), mm = String(p.t % 60).padStart(2, '0');
       showTip(`<div class="muted">${hh % 12 || 12}:${mm}${hh < 12 ? 'am' : 'pm'}</div>` +
