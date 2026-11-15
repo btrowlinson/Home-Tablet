@@ -27,7 +27,7 @@ Still to verify with real data:
 ## Phase 3 — tablet (Lenovo YT-X705L, Android 10)
 
 1. Factory reset; skip Google sign-in if possible (or sign in, then update Chrome/WebView only).
-2. Enable Developer options → USB debugging. From a computer with ADB: `adb shell pm list packages`, then `pm uninstall --user 0 <pkg>` for Lenovo and unused Google apps. Commit the list as `tablet/debloat.sh`; build it from the real package list, and keep WebView, Chrome, Settings, SystemUI and the launcher until the kiosk app is the default.
+2. Developer options are enabled (on this Lenovo, tap the build number inside **About tablet → Android version**). Debloat with `tablet/debloat.ps1` (Windows) or `tablet/debloat.sh`, built from the tablet's real package list; `-Restore` / `restore` undoes it. Original note: From a computer with ADB: `adb shell pm list packages`, then `pm uninstall --user 0 <pkg>` for Lenovo and unused Google apps. Commit the list as `tablet/debloat.sh`; build it from the real package list, and keep WebView, Chrome, Settings, SystemUI and the launcher until the kiosk app is the default.
 3. Install Fully Kiosk Browser (free tier is enough to start): start URL = Worker URL with the access key, start on boot, keep screen on, hide system bars, screen off 22:00–06:00 (schedule is a paid feature; otherwise use Android's own display timeout plus motion wake).
 4. Developer options: animation scales 0.5× or off, "Stay awake" while charging.
 5. Battery care: permanently charging an old battery risks swelling. Use a smart plug or timer to charge a few hours a day if the tablet has no charge-limit setting.

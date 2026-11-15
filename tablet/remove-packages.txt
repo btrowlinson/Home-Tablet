@@ -1,0 +1,60 @@
+# Apps removed from the Lenovo YT-X705L (Android 10) for kiosk use.
+# Removal is per-user (pm uninstall --user 0): nothing is deleted from the system
+# partition, a factory reset brings everything back, and `restore` reinstalls any of them.
+# Built from the tablet's own package list (Nov 2026). One package per line; # starts a comment.
+
+# --- Lenovo extras and telemetry ---
+com.lenovo.yogasmarttab          # Yoga feature showcase
+com.lenovo.dsa                   # Lenovo data/statistics agent
+com.lenovo.lsf                   # Lenovo service framework / Lenovo ID
+com.lenovo.lsf.device
+com.lenovo.ue.device             # Lenovo User Experience Program (usage statistics)
+com.lenovo.ota                   # system updates (this model gets no more; stops update nags and reboots)
+com.lenovo.screenassistant
+com.tblenovo.lenovotips
+com.tblenovo.whatsnewclient
+com.tblenovo.lewea               # Lenovo weather
+com.android.wantjoin.childmode.ctrl  # kids mode
+com.motorola.demo                # store demo mode
+tw.com.parenting.storytime
+
+# --- Third-party preinstalls ---
+com.skype.raider
+com.microsoft.office.outlook
+com.amazon.aa.attribution
+
+# --- Google apps not needed on a dashboard ---
+com.google.android.youtube
+com.google.android.googlequicksearchbox   # Google app (search bar, Discover)
+com.google.android.apps.googleassistant
+com.android.hotwordenrollment.xgoogle     # "Hey Google" listening
+com.android.hotwordenrollment.okgoogle
+com.google.android.apps.podcasts
+com.google.android.apps.messaging
+com.google.android.gm
+com.google.android.apps.tachyon           # Meet / Duo
+com.google.android.music
+com.google.android.videos
+com.google.android.apps.photos
+com.google.android.apps.docs
+com.google.android.apps.maps
+com.google.android.apps.magazines         # Google News
+com.google.android.keep
+com.google.android.calendar               # the app only; the dashboard talks to Google directly
+com.google.android.apps.wellbeing
+com.google.android.apps.nbu.files
+com.google.android.feedback
+com.google.android.gms.location.history
+com.google.android.marvin.talkback
+com.google.android.apps.work.oobconfig
+
+# --- Stock apps ---
+com.android.soundrecorder
+com.android.calculator2
+com.caf.fmradio
+org.codeaurora.snapcam                    # camera app (the camera itself still works for Fully Kiosk motion wake)
+
+# Deliberately KEPT: WebView and Chrome (render the dashboard), Google Play services and
+# Play Store (keep WebView updated), Gboard (typing appointments), the Lenovo launcher
+# (fallback home screen), Settings, System UI, Bluetooth, Dolby audio, all Qualcomm/system
+# services, and the factory test tools (inactive and harmless).
