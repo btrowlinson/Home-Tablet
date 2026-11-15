@@ -1,7 +1,7 @@
 // Entry point: access check, API routes, setup pages, then the static dashboard from web/.
 import { Hub } from './hub.js';
 import { authUrl, exchangeCode } from './google.js';
-import { setupPage, lockedPage } from './pages.js';
+import { setupPage, lockedPage, privacyPage } from './pages.js';
 
 export { Hub };
 
@@ -35,6 +35,8 @@ async function authed(req, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // Public pages Google's consent screen links to.
+    if (url.pathname === '/privacy' || url.pathname === '/terms') return html(privacyPage());
     if (!env.ACCESS_KEY) return html(lockedPage('Add the ACCESS_KEY secret to this Worker in the Cloudflare dashboard, then reload.'), 503);
 
     // One-off sign-in for a device: /?key=<ACCESS_KEY> stores a long-lived cookie.

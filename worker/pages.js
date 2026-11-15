@@ -32,3 +32,8 @@ ${s.googleConnected ? check('Home calendar', s.calendar) + check('Brain task lis
 <h2>Dashboard</h2><p><a class="btn" href="/">Open the dashboard</a></p>
 <p class="muted">Reload this page to re-run the checks.</p>`);
 }
+
+export const privacyPage = () => shell('Home Tablet privacy', `<h1>Home Tablet privacy</h1>
+<p>Home Tablet is a private dashboard used by one household. It is not offered to anyone else.</p>
+<p>When the owner connects Google, the app reads and adds events on their "Home" calendar and reads and completes items on their "Brain" task list, only to show them on the household's own dashboard. Energy data comes from the household's FoxESS and Amber accounts.</p>
+<p>No data is sold, shared or used for anything else. The Google connection is stored only in this app's private storage and can be removed at any time at myaccount.google.com/permissions.</p>`);
