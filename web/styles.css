@@ -106,10 +106,15 @@ h2 { font-size: 1rem; font-weight: 600; color: var(--text-2); }
 .month-grid button.inweek { background: var(--surface-2); }
 .month-grid button.today { background: var(--accent); color: #fff; font-weight: 600; }
 .month-grid button.has::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; opacity: .8; }
-.upcoming { flex: 1; }
-.upcoming ul { list-style: none; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
-.upcoming li { font-size: .95rem; }
-.upcoming li span { display: block; color: var(--muted); font-size: .8rem; }
+.todos { flex: 1; }
+.todos ul { list-style: none; padding: 0; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: none; }
+.todos ul::-webkit-scrollbar { display: none; }
+.todos li { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 30px; max-height: 44px; font-size: .95rem; border-top: 1px solid var(--line); }
+.todos li:first-child { border-top: 0; }
+.todos li i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); }
+.todos li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.todos li.done i { background: var(--battery); border-color: var(--battery); }
+.todos li.done span { text-decoration: line-through; color: var(--muted); }
 
 /* add dialog */
 dialog { margin: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); padding: 22px; width: min(460px, 92vw); }

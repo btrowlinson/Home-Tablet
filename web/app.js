@@ -22,6 +22,7 @@
 
   Energy.refresh(); setInterval(Energy.refresh, CONFIG.ENERGY_REFRESH_MS);
   Planner.refresh(); setInterval(Planner.refresh, CONFIG.CALENDAR_REFRESH_MS);
+  Planner.refreshTodos(); setInterval(Planner.refreshTodos, CONFIG.CALENDAR_REFRESH_MS);
 
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(Energy.draw, 150); });
 })();

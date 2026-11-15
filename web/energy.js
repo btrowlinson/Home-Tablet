@@ -34,7 +34,7 @@
       ['Home use', t.load, avg('load'), 'kWh'],
       ['Grid import', t.import, avg('import'), 'kWh'],
       ['Grid export', t.export, avg('export'), 'kWh'],
-      ['4–9pm import', t.peakImport, avg('peakImport'), 'kWh'],
+      ['6–9pm import', t.peakImport, avg('peakImport'), 'kWh'],
       ['Battery charged', t.charge, avg('charge'), 'kWh'],
       ['Battery discharged', t.discharge, avg('discharge'), 'kWh'],
     ].map(r => `<tr><td>${r[0]}</td><td class="today">${r[1].toFixed(1)}<small>${r[3]}</small></td><td>${r[2].toFixed(1)}<small>${r[3]}</small></td></tr>`);

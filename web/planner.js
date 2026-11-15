@@ -46,13 +46,6 @@
       html += `<button class="${cls}" data-date="${key}">${d.getDate()}</button>`;
     }
     $('month').innerHTML = html;
-
-    const soon = events.filter(e => (e.allDay ? e.end > today : e.end.slice(0, 10) >= today))
-      .sort((a, b) => a.start < b.start ? -1 : 1).slice(0, 6);
-    $('upcoming').innerHTML = soon.length ? soon.map(e => {
-      const [y, m, d] = e.start.slice(0, 10).split('-').map(Number), dt = new Date(y, m - 1, d);
-      return `<li>${esc(e.title)}<span>${DAYS[(dt.getDay() + 6) % 7]} ${d} ${MONTHS[m - 1].slice(0, 3)}${e.allDay ? '' : ' · ' + time(e.start)}</span></li>`;
-    }).join('') : '<li class="muted">Nothing booked</li>';
   }
 
   function refresh() {
@@ -105,5 +98,24 @@
       .catch(() => { err.textContent = "Couldn't save the appointment. Check the connection and try again."; err.hidden = false; });
   };
 
-  window.Planner = { refresh, goto };
+  // ---- to-do list: top 10 open items; tap to tick off, tap again within 4s to undo ----
+  const pending = {};
+  function renderTodos(list) {
+    $('todos').innerHTML = list.length ? list.slice(0, 10).map(t =>
+      `<li data-id="${esc(t.id)}"${pending[t.id] ? ' class="done"' : ''}><i></i><span>${esc(t.title)}</span></li>`).join('')
+      : '<li class="muted">Nothing to do</li>';
+    $('todoMore').textContent = list.length > 10 ? `+${list.length - 10} more` : '';
+  }
+  function refreshTodos() { return Data.todos().then(renderTodos).catch(() => { /* keep the last list */ }); }
+  $('todos').onclick = e => {
+    const li = e.target.closest('li[data-id]'); if (!li) return;
+    const id = li.dataset.id;
+    if (pending[id]) { clearTimeout(pending[id]); delete pending[id]; li.classList.remove('done'); return; }
+    li.classList.add('done');
+    pending[id] = setTimeout(() => {
+      Data.completeTodo(id).catch(() => { /* reappears on refresh */ }).then(() => { delete pending[id]; refreshTodos(); });
+    }, 4000);
+  };
+
+  window.Planner = { refresh, goto, refreshTodos };
 })();

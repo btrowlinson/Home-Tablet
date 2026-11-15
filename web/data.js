@@ -5,10 +5,12 @@
 //                          today:{points:[{t,solar,home}], totals:{...}}, week:[{date, ...totals}] }
 //        Powers in kW. battery: + charging / - discharging. grid: + importing / - exporting.
 //        t = minutes since local midnight. totals: solar, load, import, export, charge,
-//        discharge, peakImport (kWh), cost ($, import cost minus export credit).
+//        discharge, peakImport (kWh, grid import 6–9pm), cost ($, import cost minus export credit).
 //   GET  /api/events?from=YYYY-MM-DD&to=YYYY-MM-DD -> [{id,title,start,end,allDay}]
 //        start/end: ISO local datetime, or YYYY-MM-DD when allDay (end exclusive).
 //   POST /api/events  {title,start,end,allDay} -> created event
+//   GET  /api/todos   -> [{id,title,due?}] open items of the "Bens Brain" list, in list order
+//   POST /api/todos/{id}/complete -> {}
 (function () {
   const base = (window.CONFIG.API_BASE || '').replace(/\/$/, '');
   const demo = !base;
@@ -58,7 +60,7 @@
       soc += battery * e / CAP;
       const price = h >= 16 && h < 21 ? 38 : h >= 11 && h < 16 ? 6 : 22;
       tot.solar += solar * e; tot.load += load * e;
-      if (grid > 0) { tot.import += grid * e; tot.cost += grid * e * price / 100; if (h >= 16 && h < 21) tot.peakImport += grid * e; }
+      if (grid > 0) { tot.import += grid * e; tot.cost += grid * e * price / 100; if (h >= 18 && h < 21) tot.peakImport += grid * e; }
       else { tot.export += -grid * e; tot.cost -= -grid * e * (h >= 16 && h < 21 ? 12 : 1) / 100; }
       if (battery > 0) tot.charge += battery * e; else tot.discharge += -battery * e;
       points.push({ t, solar, home: load });
@@ -104,6 +106,16 @@
   }
   function saveDemo(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* ignore */ } }
 
+  // ---------- demo to-dos ----------
+  const TKEY = 'demoTodos';
+  function demoTodos() {
+    let list;
+    try { list = JSON.parse(localStorage.getItem(TKEY)); } catch (e) { /* storage unavailable */ }
+    return list || ['Book car service', 'Call SunCurrent about export limit', 'Pair EV charger to WiFi', 'Renew home insurance',
+      'Fix side gate latch', 'Order heat pump filter', 'Get ZeroHero quote', 'Clean gutters', 'Passport photos',
+      'Return library books', 'Sort garage shelves', 'Plan Christmas lunch'].map((title, i) => ({ id: 't' + i, title }));
+  }
+
   window.Data = {
     demo, ymd,
     energy: () => demo ? Promise.resolve(demoEnergy()) : api('/api/energy'),
@@ -114,6 +126,12 @@
       if (!demo) return api('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ev) });
       const list = demoEvents(); ev.id = 'd' + Date.now(); list.push(ev); saveDemo(list);
       return Promise.resolve(ev);
+    },
+    todos: () => demo ? Promise.resolve(demoTodos()) : api('/api/todos'),
+    completeTodo: id => {
+      if (!demo) return api('/api/todos/' + encodeURIComponent(id) + '/complete', { method: 'POST' });
+      try { localStorage.setItem(TKEY, JSON.stringify(demoTodos().filter(t => t.id !== id))); } catch (e) { /* ignore */ }
+      return Promise.resolve({});
     },
   };
 })();
