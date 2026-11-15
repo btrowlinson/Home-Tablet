@@ -9,7 +9,7 @@
 //   GET  /api/events?from=YYYY-MM-DD&to=YYYY-MM-DD -> [{id,title,start,end,allDay}]
 //        start/end: ISO local datetime, or YYYY-MM-DD when allDay (end exclusive).
 //   POST /api/events  {title,start,end,allDay} -> created event
-//   GET  /api/todos   -> [{id,title,due?}] open items of the "Bens Brain" list, in list order
+//   GET  /api/todos   -> [{id,title,due?}] open items of the Google Tasks list "Brain", in list order
 //   POST /api/todos/{id}/complete -> {}
 (function () {
   const base = (window.CONFIG.API_BASE || '').replace(/\/$/, '');

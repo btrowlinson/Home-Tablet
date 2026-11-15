@@ -3,7 +3,7 @@
 A two-screen house dashboard for an old Lenovo Yoga Smart Tab (YT-X705L, Android 10), shown full-screen in a kiosk browser. Swipe left/right to change screens.
 
 1. **Energy** — live solar, home, battery, grid and EV power; Amber buy/sell price; today's curve; last 7 days; today vs 7-day average.
-2. **Planner** — week view, month outlook, quick add, and the top 10 items of the "Bens Brain" to-do list (tap to tick off). Appointments go to a shared Google "Home" calendar.
+2. **Planner** — week view, month outlook, quick add, and the top 10 items of the Google Tasks list "Brain" (tap to tick off). Appointments go to a shared Google "Home" calendar.
 
 ## Decisions
 
