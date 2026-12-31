@@ -17,6 +17,7 @@ winget install Python.Python.3.13
 Reopen PowerShell, go to this `ev` folder, then:
 
 ```
+python -m pip install truststore
 python ev_reader.py --test
 ```
 

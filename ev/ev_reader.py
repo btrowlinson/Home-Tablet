@@ -4,7 +4,7 @@
 Read-only: it only ever sends Modbus "read" requests (function 3), so it cannot start, stop or
 change charging. The charger can stay on FoxCloud, and the FoxSwitch app keeps working.
 
-Needs Python 3.8+ and nothing else. Settings come from ev_reader.ini next to this file.
+Needs Python 3.8+. On Windows also run: python -m pip install truststore Settings come from ev_reader.ini next to this file.
 
   python ev_reader.py --test    find the charger, print one reading, send nothing
   python ev_reader.py --test 192.168.4.50    the same, for a known address
@@ -15,12 +15,21 @@ import ipaddress
 import json
 import pathlib
 import socket
+import ssl
 import struct
 import sys
 import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+try:
+    # Optional. Python on Windows can trip over old expired certificates stored on the PC;
+    # truststore makes it use Windows' own certificate check instead.
+    import truststore
+    TLS = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+except ImportError:
+    TLS = ssl.create_default_context()
 
 HERE = pathlib.Path(__file__).resolve().parent
 STATUS = ["idle", "connected", "starting", "charging", "paused", "finished", "fault", "reserved", "locked", "switching"]
@@ -133,10 +142,14 @@ def send(url, key, reading):
     req = urllib.request.Request(url.rstrip("/") + "/api/ev", json.dumps(reading).encode(), {
         "Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "home-tablet-ev-reader"})
     try:
-        urllib.request.urlopen(req, timeout=20).close()
+        urllib.request.urlopen(req, timeout=20, context=TLS).close()
     except urllib.error.HTTPError as e:
         hint = " (check access_key)" if e.code == 401 else ""
         raise ChargerError("dashboard answered HTTP %d%s" % (e.code, hint))
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ssl.SSLCertVerificationError) and "truststore" not in sys.modules:
+            raise ChargerError("certificate check failed. Run: python -m pip install truststore")
+        raise
 
 
 def main():
