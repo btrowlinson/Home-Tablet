@@ -4,6 +4,7 @@ import { localDate, addDays } from './time.js';
 export const EV_STATUS = ['idle', 'connected', 'starting', 'charging', 'paused', 'finished', 'fault', 'reserved', 'locked', 'switching'];
 const FRESH_MS = 5 * 60 * 1000;
 const KEEP_DAYS = 14;
+const MAX_KW = 8; // 7.3 kW charger, with some margin
 
 /** Validate a reading from the network. Returns a clean object, or null. */
 export function parseReading(b) {
@@ -19,8 +20,11 @@ export function parseReading(b) {
 export function addReading(prev, reading, now) {
   const today = localDate(now), oldest = addDays(today, -KEEP_DAYS), days = {};
   for (const [d, kwh] of Object.entries((prev && prev.days) || {})) if (d >= oldest) days[d] = kwh;
-  // a lower total means the charger was replaced or reset: start again from the new value
-  const used = prev ? Math.max(0, reading.totalKwh - prev.totalKwh) : 0;
+  // The meter can drop after a charger restart: carry on from the new value. A jump bigger than
+  // the charger could deliver in the time since the last reading is a glitch, so ignore it.
+  const delta = prev ? reading.totalKwh - prev.totalKwh : 0;
+  const possible = prev ? MAX_KW * (now - prev.at) / 3600e3 + 0.2 : 0;
+  const used = delta > 0 && delta <= possible ? delta : 0;
   days[today] = (days[today] || 0) + used;
   // A session starts from the meter value last seen while unplugged. Unknown (null) if the
   // reader first started part-way through one.
