@@ -23,7 +23,7 @@ export function setupPage(s, origin) {
   return shell('Home Tablet setup', `<h1>Home Tablet setup</h1>
 <h2>Secrets</h2>${secrets}
 <h2>Connections</h2>
-${check('FoxESS', s.fox)}${check('Amber', s.amber)}
+${check('FoxESS', s.fox)}${check('Amber', s.amber)}${check('EV charger', s.ev)}
 <div class="row"><b>${mark(s.googleConnected)} Google sign-in</b><span>${s.googleConnected ? 'Connected' : 'Not connected'}</span></div>
 ${s.googleConnected ? check('Home calendar', s.calendar) + check('Brain task list', s.tasks) : ''}
 <h2>Google</h2>

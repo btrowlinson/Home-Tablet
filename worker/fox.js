@@ -64,7 +64,6 @@ export async function live(env, sn) {
     battery: (v.batChargePower || 0) - (v.batDischargePower || 0),
     soc: Math.round(v.SoC || 0),
     grid: (v.gridConsumptionPower || 0) - (v.feedinPower || 0),
-    ev: null, // not known to be exposed by the Open API yet
     time: row && row.time,
   };
 }

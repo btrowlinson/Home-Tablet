@@ -6,10 +6,19 @@
 
   function tile(name, colour, value, sub, extra) {
     return `<div class="tile"><div class="name"><i style="background:var(${colour})"></i>${name}</div>` +
-      `<div class="val">${value}<small>kW</small></div><div class="sub">${sub}</div>${extra || ''}</div>`;
+      `<div class="val">${value}${value === '–' ? '' : '<small>kW</small>'}</div><div class="sub">${sub}</div>${extra || ''}</div>`;
   }
 
   const num = (v, dp) => v == null || isNaN(v) ? '–' : v.toFixed(dp);
+
+  const EV_TEXT = { idle: 'Not plugged in', connected: 'Plugged in, waiting', starting: 'Starting', charging: 'Charging',
+    paused: 'Paused', finished: 'Finished', fault: 'Fault', locked: 'Locked', switching: 'Switching' };
+  function evText(ev) {
+    if (!ev) return 'No data yet';
+    if (!ev.fresh) return 'No reading since ' + new Date(ev.at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' });
+    const session = ev.sessionKwh != null && ['charging', 'paused', 'finished'].includes(ev.status) ? ` · ${ev.sessionKwh.toFixed(1)} kWh` : '';
+    return (EV_TEXT[ev.status] || 'Unknown') + session;
+  }
 
   function render(d) {
     last = d;
@@ -23,9 +32,7 @@
         `${l.soc}% · ${idle(l.battery) ? 'Idle' : l.battery > 0 ? 'Charging' : 'Discharging'}`,
         `<div class="meter"><b style="width:${l.soc}%"></b></div>`) +
       tile('Grid', '--grid', kw(l.grid), idle(l.grid) ? 'No flow' : l.grid > 0 ? 'Importing' : 'Exporting') +
-      (l.ev == null
-        ? `<div class="tile"><div class="name"><i style="background:var(--ev)"></i>EV charger</div><div class="val">–</div><div class="sub">No data yet</div></div>`
-        : tile('EV charger', '--ev', kw(l.ev), idle(l.ev) ? 'Not charging' : 'Charging'));
+      tile('EV charger', '--ev', l.ev == null ? '–' : kw(l.ev), evText(d.ev));
 
     const t = d.today.totals;
     // averages skip days with no value
@@ -44,6 +51,7 @@
       row('Grid import', t.import, avg('import'), 'kWh', 1),
       row('Grid export', t.export, avg('export'), 'kWh', 1),
       row('6–9pm import', t.peakImport, avg('peakImport'), 'kWh', 1),
+      row('EV charging', t.ev, avg('ev'), 'kWh', 1),
       row('Battery charged', t.charge, avg('charge'), 'kWh', 1),
       row('Battery discharged', t.discharge, avg('discharge'), 'kWh', 1),
       row('Self-sufficiency', self(t), avgOf(self), '%', 0),

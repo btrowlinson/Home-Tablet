@@ -1,6 +1,7 @@
 // Entry point: access check, API routes, setup pages, then the static dashboard from web/.
 import { Hub } from './hub.js';
 import { authUrl, exchangeCode } from './google.js';
+import { parseReading } from './ev.js';
 import { setupPage, lockedPage, privacyPage } from './pages.js';
 
 export { Hub };
@@ -61,6 +62,11 @@ export default {
     const p = url.pathname;
     try {
       if (p === '/api/energy' && req.method === 'GET') return json(await hub.energy());
+
+      if (p === '/api/ev' && req.method === 'POST') {
+        const reading = parseReading(await req.json().catch(() => null));
+        return reading ? json(await hub.addEvReading(reading)) : json({ error: 'Invalid EV reading' }, 400);
+      }
 
       if (p === '/api/events' && req.method === 'GET') {
         const from = url.searchParams.get('from'), to = url.searchParams.get('to');

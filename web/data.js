@@ -3,9 +3,10 @@
 // Backend contract:
 //   GET  /api/energy  -> { updated, live:{solar,home,battery,soc,grid,ev}, price:{buy,sell},
 //                          today:{points:[{t,solar,home}], totals:{...}}, week:[{date, ...totals}] }
+//        ev: {fresh, status, powerKw, sessionKwh (may be null), at} or null (no charger readings yet).
 //        live.ev and any total may be null when unknown. errors: {part: message}.
 //        Powers in kW. battery: + charging / - discharging. grid: + importing / - exporting.
-//        t = minutes since local midnight. totals: solar, load, import, export, charge,
+//        t = minutes since local midnight. totals: solar, load, ev, import, export, charge,
 //        discharge, peakImport (kWh, grid import 6–9pm), cost ($, import cost minus export credit).
 //   GET  /api/events?from=YYYY-MM-DD&to=YYYY-MM-DD -> [{id,title,start,end,allDay}]
 //        start/end: ISO local datetime, or YYYY-MM-DD when allDay (end exclusive).
@@ -34,7 +35,7 @@
     const CAP = 41.76, MIN = 0.10;
     let soc = 0.35 + 0.2 * noise(seed + 1);
     const points = [];
-    const tot = { solar: 0, load: 0, import: 0, export: 0, charge: 0, discharge: 0, peakImport: 0, cost: 0 };
+    const tot = { solar: 0, load: 0, ev: 0, import: 0, export: 0, charge: 0, discharge: 0, peakImport: 0, cost: 0 };
     let live = null;
     for (let t = 0; t <= uptoMin; t += 5) {
       const h = t / 60;
@@ -63,7 +64,7 @@
       }
       soc += battery * e / CAP;
       const price = h >= 16 && h < 21 ? 38 : h >= 11 && h < 16 ? 6 : 22;
-      tot.solar += solar * e; tot.load += load * e;
+      tot.solar += solar * e; tot.load += load * e; tot.ev += ev * e;
       if (grid > 0) { tot.import += grid * e; tot.cost += grid * e * price / 100; if (h >= 18 && h < 21) tot.peakImport += grid * e; }
       else { tot.export += -grid * e; tot.cost -= -grid * e * (h >= 16 && h < 21 ? 12 : 1) / 100; }
       if (battery > 0) tot.charge += battery * e; else tot.discharge += -battery * e;
@@ -86,6 +87,7 @@
     const h = now.getHours();
     return {
       demo: true, updated: now.toISOString(), live: today.live,
+      ev: { fresh: true, status: today.live.ev ? 'charging' : today.totals.ev ? 'finished' : 'idle', powerKw: today.live.ev, sessionKwh: today.totals.ev, at: now.toISOString() },
       price: { buy: h >= 16 && h < 21 ? 38.4 : h >= 11 && h < 16 ? 5.9 : 21.7, sell: h >= 16 && h < 21 ? 12.1 : h >= 11 && h < 16 ? -1.2 : 4.3 },
       today: { points: today.points, totals: today.totals }, week,
     };

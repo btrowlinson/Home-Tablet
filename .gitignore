@@ -1,3 +1,5 @@
 node_modules/
 .wrangler/
 .dev.vars
+ev/ev_reader.ini
+__pycache__/

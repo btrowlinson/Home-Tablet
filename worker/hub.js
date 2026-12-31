@@ -3,7 +3,8 @@ import { DurableObject } from 'cloudflare:workers';
 import * as fox from './fox.js';
 import * as amber from './amber.js';
 import { Google } from './google.js';
-import { localDate, localToMs, addDays } from './time.js';
+import { addReading, evLive, evDay } from './ev.js';
+import { localDate, localDateTime, localToMs, addDays } from './time.js';
 
 // Cache lifetimes in seconds. FoxESS allows roughly 1,440 calls a day per inverter.
 const TTL = { live: 150, hist: 600, report: 1800, price: 240, usage: 3600 };
@@ -20,6 +21,7 @@ export class Hub extends DurableObject {
       this.cache = (await ctx.storage.get('cache')) || {};
       this.ids = (await ctx.storage.get('ids')) || {};
       this.refreshToken = await ctx.storage.get('google_refresh');
+      this.ev = (await ctx.storage.get('ev')) || null;
     });
   }
 
@@ -65,6 +67,13 @@ export class Hub extends DurableObject {
     return this.ids.amberSite;
   }
 
+  // ---------- EV charger ----------
+  async addEvReading(reading) {
+    this.ev = addReading(this.ev, reading, Date.now());
+    await this.ctx.storage.put('ev', this.ev);
+    return { ok: true };
+  }
+
   // ---------- energy ----------
   async energy() {
     const env = this.env, now = Date.now(), today = localDate(now);
@@ -103,6 +112,7 @@ export class Hub extends DurableObject {
         charge: g('chargeEnergyToTal'), discharge: g('dischargeEnergyToTal'),
         peakImport: complete ? u.peakImport : null,
         cost: complete ? u.cost : null,
+        ev: evDay(this.ev, date),
       };
     };
 
@@ -138,9 +148,11 @@ export class Hub extends DurableObject {
     const week = [];
     for (let i = 7; i >= 1; i--) { const d = addDays(today, -i); week.push({ date: d, ...totalsFor(d) }); }
 
+    const ev = evLive(this.ev, Date.now());
     return {
       updated: new Date(liveC.at).toISOString(),
-      live: liveC.data,
+      live: { ...liveC.data, ev: ev ? ev.powerKw : null },
+      ev,
       price: price || null,
       today: { points, totals: todayTotals },
       week,
@@ -180,8 +192,12 @@ export class Hub extends DurableObject {
     const g = this.g();
     const calCheck = await check(async () => { await g.calendar(); return `Calendar "${env.HOME_CALENDAR_NAME}" found`; });
     const taskCheck = await check(async () => { const t = await g.todos(); return `List "${env.TASKLIST_NAME}" found: ${t.length} open items`; });
+    const ev = evLive(this.ev, Date.now());
+    const evCheck = !ev ? { ok: false, detail: 'No readings yet. Set up the reader: see ev/README.md.' }
+      : { ok: ev.fresh, detail: `${ev.fresh ? '' : 'Readings have stopped. '}Last reading ${localDateTime(this.ev.at).replace('T', ' ')}: ${ev.status}, ${this.ev.powerKw.toFixed(1)} kW` };
     await this.save();
     return {
+      ev: evCheck,
       secrets: Object.fromEntries(['ACCESS_KEY', 'FOX_API_KEY', 'AMBER_TOKEN', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET']
         .map(k => [k, !!env[k]])),
       googleConnected: !!this.refreshToken,

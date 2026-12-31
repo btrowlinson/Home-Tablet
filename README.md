@@ -23,6 +23,7 @@ A two-screen house dashboard for an old Lenovo Yoga Smart Tab (YT-X705L, Android
 
 ## Layout
 
+- `ev/`: reads the EV charger on the home WiFi and sends it to the Worker (see `ev/README.md`).
 - `web/`: the dashboard (static files served by the Worker).
 - `worker/`: Cloudflare Worker. `index.js` handles access and routes; `hub.js` is a Durable Object that caches FoxESS/Amber data and holds the Google sign-in; `fox.js`, `amber.js` and `google.js` are the API clients.
 
