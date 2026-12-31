@@ -7,9 +7,11 @@ change charging. The charger can stay on FoxCloud, and the FoxSwitch app keeps w
 Needs Python 3.8+ and nothing else. Settings come from ev_reader.ini next to this file.
 
   python ev_reader.py --test    find the charger, print one reading, send nothing
+  python ev_reader.py --test 192.168.4.50    the same, for a known address
   python ev_reader.py           run until stopped
 """
 import configparser
+import ipaddress
 import json
 import pathlib
 import socket
@@ -99,18 +101,21 @@ def local_ip():
 
 def find_charger(port):
     """Look for a FoxESS A-series charger on this home network."""
-    me = local_ip()
-    base = me.rsplit(".", 1)[0]
+    # Many mesh routers (eero, for one) spread devices over four neighbouring ranges, e.g.
+    # 192.168.4.x to 192.168.7.x, so search the whole block of 1,022 addresses.
+    block = [str(h) for h in ipaddress.ip_network(local_ip() + "/22", strict=False).hosts()]
+    print("  searching %s to %s (about 15 seconds)" % (block[0], block[-1]))
 
     def is_open(host):
         try:
-            socket.create_connection((host, port), 1.5).close()
+            socket.create_connection((host, port), 3).close()
             return host
         except OSError:
             return None
 
-    with ThreadPoolExecutor(64) as pool:
-        hosts = [h for h in pool.map(is_open, ["%s.%d" % (base, i) for i in range(1, 255)]) if h]
+    with ThreadPoolExecutor(256) as pool:
+        hosts = [h for h in pool.map(is_open, block) if h]
+    print("  %d device(s) answered on port %d" % (len(hosts), port))
     time.sleep(1)
     for host in hosts:
         try:
@@ -121,7 +126,7 @@ def find_charger(port):
         print("  %s: model %s, serial %s" % (host, model or "?", serial or "?"))
         if model.startswith(("A7300", "A011", "A022")):
             return host
-    raise ChargerError("no FoxESS charger found on %s.x" % base)
+    raise ChargerError("no FoxESS charger found. If you know its IP address, run: python ev_reader.py --test <address>")
 
 
 def send(url, key, reading):
@@ -142,6 +147,8 @@ def main():
     url, key = cfg.get("dashboard", "").strip(), cfg.get("access_key", "").strip()
     interval = max(30, int(cfg.get("seconds", "60")))
     test = "--test" in sys.argv
+    if test and sys.argv[-1] != "--test":
+        fixed_host = sys.argv[-1]
 
     if not test and (not url or not key):
         sys.exit("Copy ev_reader.example.ini to ev_reader.ini and fill in dashboard and access_key.")

@@ -20,7 +20,7 @@ Reopen PowerShell, go to this `ev` folder, then:
 python ev_reader.py --test
 ```
 
-It searches the network, prints the charger's address and one reading, and sends nothing. If it finds nothing, look up the charger's IP address in the router, copy `ev_reader.example.ini` to `ev_reader.ini`, set `charger_ip` and try again.
+It searches the network, prints the charger's address and one reading, and sends nothing. If it finds nothing, look up the charger's IP address in the router app and run `python ev_reader.py --test <address>`. If that works, set the same address as `charger_ip` in step 2.
 
 ## 2. Send readings
 
