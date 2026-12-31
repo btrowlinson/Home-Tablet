@@ -55,6 +55,23 @@ The tablet is always on and on the WiFi, so it can do this in the background usi
    ```
 4. Open Termux:Boot once, so Android lets it start on boot. In Settings → Apps, set battery use to unrestricted for both apps, then restart the tablet.
 
+### If it does not start after a restart
+
+Some tablets never tell Termux:Boot that they have started. This makes the reader start whenever Termux is opened, so after a restart you only need to open Termux once. On the PC:
+
+```
+adb push start.sh /sdcard/Download/
+```
+
+In Termux:
+
+```
+mv ~/storage/downloads/start.sh ~/ev/
+echo '. ~/ev/start.sh' >> ~/.bashrc
+```
+
+Errors are written to `~/ev/log.txt`.
+
 ## How the numbers work
 
 - Daily and session kWh come from the charger's lifetime meter (0.1 kWh steps). Its own session counter is unreliable.
