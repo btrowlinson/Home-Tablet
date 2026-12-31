@@ -38,39 +38,22 @@ The EV tile fills in within a minute or two, and `/setup` shows the last reading
 The tablet is always on and on the WiFi, so it can do this in the background using Termux (a free terminal app).
 
 1. Download the Termux and Termux:Boot APKs from f-droid.org (the Play Store version differs; take both from F-Droid). Install them from the PC with `adb install <file>.apk`.
-2. Copy the reader across, from this folder on the PC:
+2. Copy the files across, from this folder on the PC:
    ```
-   adb push ev_reader.py /sdcard/Download/
-   adb push ev_reader.ini /sdcard/Download/
+   adb push ev_reader.py ev_reader.ini start.sh install.sh /sdcard/Download/
    ```
-3. Open Termux on the tablet and run:
+3. Open Termux on the tablet and run these, tapping Allow when asked for storage access:
    ```
    pkg install -y python
    termux-setup-storage
-   mkdir -p ~/ev ~/.termux/boot
-   mv ~/storage/downloads/ev_reader.* ~/ev/
-   printf '#!/data/data/com.termux/files/usr/bin/sh\ntermux-wake-lock\npython ~/ev/ev_reader.py\n' > ~/.termux/boot/ev
-   chmod +x ~/.termux/boot/ev
-   python ~/ev/ev_reader.py --test
+   sh ~/storage/downloads/install.sh
    ```
+   It should end with "OK: the reader is working."
 4. Open Termux:Boot once, so Android lets it start on boot. In Settings → Apps, set battery use to unrestricted for both apps, then restart the tablet.
 
-### If it does not start after a restart
+The reader also starts whenever Termux is opened, in case Termux:Boot did not run after a restart. Errors are written to `~/ev/log.txt`.
 
-Some tablets never tell Termux:Boot that they have started. This makes the reader start whenever Termux is opened, so after a restart you only need to open Termux once. On the PC:
-
-```
-adb push start.sh /sdcard/Download/
-```
-
-In Termux:
-
-```
-mv ~/storage/downloads/start.sh ~/ev/
-echo '. ~/ev/start.sh' >> ~/.bashrc
-```
-
-Errors are written to `~/ev/log.txt`.
+To type on the tablet from the PC, use scrcpy (`winget install Genymobile.scrcpy`); left Alt + Shift + V pastes into Termux.
 
 ## How the numbers work
 
